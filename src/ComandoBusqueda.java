@@ -45,7 +45,8 @@ public class ComandoBusqueda implements Callable<Integer> {
         PARES_8,
         IMPARES_8,
         PBD_8,
-        PBD_8_SUMA,\n        PBD_8_L,
+        PBD_8_SUMA,
+        PBD_8_L,
         MANHATTAN_ADMISIBLE,
         PERMUTACIONES
     }
