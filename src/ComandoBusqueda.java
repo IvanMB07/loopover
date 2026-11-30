@@ -151,3 +151,4 @@ public class ComandoBusqueda implements Callable<Integer> {
             case PBD_8_L -> new HeuristicasPBD().funcion(HeuristicasPBD.Tipo.PBD_8_L);
         };
     }
+}
