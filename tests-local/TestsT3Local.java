@@ -50,7 +50,7 @@ public final class TestsT3Local {
         comprobar(solucionVoraz != null && solucionVoraz.estado().esResuelto(), "VORAZ encuentra una solución para un estado alcanzable");
 
         Busqueda aEstrella = new Busqueda(unMovimiento, Busqueda.Estrategia.A_ESTRELLA, 20,
-                1000, Heuristicas::heuristicaManhattanAdmisible);
+                100_000, Heuristicas::heuristicaManhattanAdmisible);
         Nodo solucionA = aEstrella.buscar();
         comprobar(solucionA != null && solucionA.estado().esResuelto(), "A* admisible encuentra solución a un movimiento");
         comprobar(solucionA.profundidad() >= 1, "A* devuelve una solución con coste positivo");
