@@ -63,9 +63,6 @@ public final class Nodo implements Comparable<Nodo> {
         this.costoAcumulado = 0;
         this.heuristica = 0;
         this.valor = 0;
-        this.hijosPendientes = -1;
-        this.hijosVivos = 0;
-        this.expandido = false;
     }
 
     /**
@@ -103,9 +100,6 @@ public final class Nodo implements Comparable<Nodo> {
         this.costoAcumulado = padre.costoAcumulado + costoAccion;
         this.heuristica = 0;
         this.valor = 0;
-        this.hijosPendientes = -1;
-        this.hijosVivos = 0;
-        this.expandido = false;
     }
 
     public Estado estado() {
@@ -141,58 +135,41 @@ public final class Nodo implements Comparable<Nodo> {
         this.valor = valor;
     }
 
-    // Gestion de hijos para SMA*: un bit por accion (1 = pendiente).
+    // Gestion de hijos para SMA* — TODO: Tarea 3
     public void marcarHijoGenerado(int indiceAccion) {
-        validarIndice(indiceAccion);
-        int mascara = 1 << indiceAccion;
-        if ((hijosPendientes & mascara) != 0) {
-            hijosPendientes &= ~mascara;
-            hijosVivos++;
-        }
+        throw new UnsupportedOperationException("TODO: Tarea 3");
     }
 
     public void marcarHijoPodado(int indiceAccion) {
-        validarIndice(indiceAccion);
-        int mascara = 1 << indiceAccion;
-        if ((hijosPendientes & mascara) == 0) {
-            hijosPendientes |= mascara;
-            hijosVivos--;
-        }
+        throw new UnsupportedOperationException("TODO: Tarea 3");
     }
 
     public int mascaraHijosPendientes() {
-        return hijosPendientes;
+        throw new UnsupportedOperationException("TODO: Tarea 3");
     }
 
     public boolean tieneHijosPendientes() {
-        return hijosPendientes != 0;
+        throw new UnsupportedOperationException("TODO: Tarea 3");
     }
 
     public boolean tieneHijosVivos() {
-        return hijosVivos > 0;
+        throw new UnsupportedOperationException("TODO: Tarea 3");
     }
 
     public void marcarExpandido() {
-        expandido = true;
+        throw new UnsupportedOperationException("TODO: Tarea 3");
     }
 
     public boolean necesitaReexpansion() {
-        return expandido && tieneHijosPendientes();
+        throw new UnsupportedOperationException("TODO: Tarea 3");
     }
 
     public boolean agotado() {
-        return expandido && !tieneHijosPendientes() && !tieneHijosVivos();
+        throw new UnsupportedOperationException("TODO: Tarea 3");
     }
 
-    /**
-     * Incorpora el coste de un hijo expulsado al respaldo del padre.
-     * El valor respaldado es el menor entre los hijos olvidados, pero nunca
-     * puede quedar por debajo de f(n)=g(n)+h(n).
-     */
     public void respaldarMinimo(int valor) {
-        int minimoAnterior = this.valor;
-        int minimoRespaldado = Math.min(minimoAnterior, valor);
-        this.valor = Math.max(costoAcumulado + heuristica, minimoRespaldado);
+        throw new UnsupportedOperationException("TODO: Tarea 3");
     }
 
     public boolean esRaiz() {
