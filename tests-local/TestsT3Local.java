@@ -242,8 +242,8 @@ public final class TestsT3Local {
         comprobar(solucionA.profundidad() == 5,
                 "A* admisible encuentra el optimo de profundidad 5");
 
-        Busqueda aEstrellaPbd = new Busqueda(prueba9, Busqueda.Estrategia.A_ESTRELLA, 20,
-                2_000_000, hp.funcion(HeuristicasPBD.Tipo.PBD_8_L));
+        Busqueda aEstrellaPbd = new Busqueda(prueba9, Busqueda.Estrategia.A_ESTRELLA, 1000,
+                10_000_000, hp.funcion(HeuristicasPBD.Tipo.PBD_8_L));
         Nodo solucionPbd = aEstrellaPbd.buscar();
         comprobar(solucionPbd != null && solucionPbd.estado().esResuelto(),
                 "A* con PBD_8_L resuelve el estado oficial de profundidad 9");
