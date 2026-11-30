@@ -153,11 +153,31 @@ public class ComandoBusqueda implements Callable<Integer> {
             case PBD_8_SUMA:
                 return new HeuristicasPBD().funcion(
                         switch (elegida) {
-                            case PARES_8 -> HeuristicasPBD.Tipo.PARES_8;\n                            case IMPARES_8 -> HeuristicasPBD.Tipo.IMPARES_8;
-                            case IMPARES_8 -> HeuristicasPBD.Tipo.IMPARES_8;
-                            case PBD_8_SUMA -> HeuristicasPBD.Tipo.PBD_8_SUMA;\n                            case PBD_8_L -> HeuristicasPBD.Tipo.PBD_8_L;
-                            default -> HeuristicasPBD.Tipo.PBD_8;
-                        });
+            case MANHATTAN:
+                return Heuristicas::heuristicaManhattanToroidal;
+            case CERO:
+                return bitboard -> 0;
+            case MANHATTAN_ADMISIBLE:
+                return Heuristicas::heuristicaManhattanAdmisible;
+            case PERMUTACIONES:
+                return Heuristicas::heuristicaPermutaciones;
+            case PARES_8:
+            case IMPARES_8:
+            case PBD_8:
+            case PBD_8_SUMA:
+            case PBD_8_L:
+                HeuristicasPBD.Tipo tipo = switch (elegida) {
+                    case PARES_8 -> HeuristicasPBD.Tipo.PARES_8;
+                    case IMPARES_8 -> HeuristicasPBD.Tipo.IMPARES_8;
+                    case PBD_8_SUMA -> HeuristicasPBD.Tipo.PBD_8_SUMA;
+                    case PBD_8_L -> HeuristicasPBD.Tipo.PBD_8_L;
+                    default -> HeuristicasPBD.Tipo.PBD_8;
+                };
+                try {
+                    return new HeuristicasPBD().funcion(tipo);
+                } catch (java.io.IOException e) {
+                    throw new IllegalStateException("No se pudieron cargar las PBD", e);
+                }
             default:
                 throw new IllegalArgumentException("Heuristica no soportada: " + elegida);
         }
