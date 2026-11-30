@@ -103,6 +103,9 @@ public final class Nodo implements Comparable<Nodo> {
         this.costoAcumulado = padre.costoAcumulado + costoAccion;
         this.heuristica = 0;
         this.valor = 0;
+        this.hijosPendientes = -1;
+        this.hijosVivos = 0;
+        this.expandido = false;
     }
 
     public Estado estado() {
