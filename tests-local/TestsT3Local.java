@@ -65,7 +65,7 @@ public final class TestsT3Local {
             for (int c = 0; c < casilla; c++) {
                 if (c != minimo && !ocupada[c]) rango++;
             }
-            int factor = permutacionesReferencia(15 - (i - 1), piezas.length - 1 - i);
+            int factor = permutacionesReferencia(15 - i, piezas.length - 1 - i);
             indice += rango * factor;
             ocupada[casilla] = true;
         }
