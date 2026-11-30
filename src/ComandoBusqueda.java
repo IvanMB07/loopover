@@ -29,7 +29,7 @@ public class ComandoBusqueda implements Callable<Integer> {
             "--capacidad" }, description = "Numero maximo de nodos del arbol en memoria (SMA*). Obligatorio para A_ESTRELLA_ACOTADA.")
     private Integer capacidad;
     @Option(names = { "-h",
-            "--heuristica" }, description = "Heurística para A_ESTRELLA: MANHATTAN (toroidal, por defecto, no admisible), CERO, MANHATTAN_ADMISIBLE, PARES_8, IMPARES_8 y PBD_8 (admisibles), PBD_8_SUMA (no admisible) y PERMUTACIONES (no admisible: su componente de orden puede sobreestimar, no garantiza óptimo). Con CERO la búsqueda explora en anchura; usa -m o -c para limitarla.")
+            "--heuristica" }, description = "Heurística para A_ESTRELLA: MANHATTAN (toroidal, por defecto, no admisible), CERO, MANHATTAN_ADMISIBLE, PARES_8, IMPARES_8 y PBD_8 (admisibles), PBD_8_SUMA (no admisible), PBD_8_L (admisible) y PERMUTACIONES (no admisible: su componente de orden puede sobreestimar, no garantiza óptimo). Con CERO la búsqueda explora en anchura; usa -m o -c para limitarla.")
     private Heuristica elegida = Heuristica.MANHATTAN;
 
     @Option(names = { "-m",
@@ -153,9 +153,9 @@ public class ComandoBusqueda implements Callable<Integer> {
             case PBD_8_SUMA:
                 return new HeuristicasPBD().funcion(
                         switch (elegida) {
-                            case PARES_8 -> HeuristicasPBD.Tipo.PARES_8;
+                            case PARES_8 -> HeuristicasPBD.Tipo.PARES_8;\n                            case IMPARES_8 -> HeuristicasPBD.Tipo.IMPARES_8;
                             case IMPARES_8 -> HeuristicasPBD.Tipo.IMPARES_8;
-                            case PBD_8_SUMA -> HeuristicasPBD.Tipo.PBD_8_SUMA;
+                            case PBD_8_SUMA -> HeuristicasPBD.Tipo.PBD_8_SUMA;\n                            case PBD_8_L -> HeuristicasPBD.Tipo.PBD_8_L;
                             default -> HeuristicasPBD.Tipo.PBD_8;
                         });
             default:

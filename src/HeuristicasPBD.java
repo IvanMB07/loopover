@@ -1,89 +1,40 @@
 import java.io.IOException;
 import java.util.function.LongToIntFunction;
 
-/**
- * Heuristicas basadas en patrones de 8 piezas (PBD) para Loopover.
- *
- * Carga las tres pattern databases (pares, impares y el patron en L) desde los
- * recursos del classpath y expone funciones heuristicas admisibles como
- * LongToIntFunction (sobre el bitboard). La heuristica combinada PBD_8 devuelve
- * el maximo entre pares e impares; PBD_8_L anade el patron en L, que es el
- * maximo mas informativo y sigue siendo admisible.
- *
- * TODO Tarea 3: implementar el constructor y todos los metodos.
- */
+/** Heurísticas basadas en las PBD de pares, impares y patrón en L. */
 public final class HeuristicasPBD {
-
     public static final String RECURSO_PARES = "/pdb8.dat";
     public static final String RECURSO_IMPARES = "/pdb8_impares.dat";
     public static final String RECURSO_L = "/pdbL.dat";
+    public static final int[] PIEZAS_L = {0, 1, 2, 3, 4, 8, 12};
 
-    /** Patron en L: la primera fila y la primera columna (7 piezas). */
-    public static final int[] PIEZAS_L = { 0, 1, 2, 3, 4, 8, 12 };
-
-    public enum Tipo {
-        PARES_8,
-        IMPARES_8,
-        PBD_8, // max(pares, impares) — admisible
-        PBD_8_SUMA, // pares + impares — NO admisible en Loopover
-        PBD_8_L // max(pares, impares, patron L) — admisible
-    }
+    public enum Tipo { PARES_8, IMPARES_8, PBD_8, PBD_8_SUMA, PBD_8_L }
 
     private final PBD pares;
     private final PBD impares;
     private final PBD l;
 
-    /**
-     * Carga las tres PBD desde el classpath.
-     * pares = PBD.desdeRecurso(RECURSO_PARES, 0)
-     * impares = PBD.desdeRecurso(RECURSO_IMPARES, 1)
-     * l = PBD.desdeRecurso(RECURSO_L, PIEZAS_L)
-     * TODO: implementar.
-     */
     public HeuristicasPBD() throws IOException {
-        // TODO
-        throw new UnsupportedOperationException("TODO: Tarea 3 - HeuristicasPBD()");
+        pares = PBD.desdeRecurso(RECURSO_PARES, 0);
+        impares = PBD.desdeRecurso(RECURSO_IMPARES, 1);
+        l = PBD.desdeRecurso(RECURSO_L, PIEZAS_L);
     }
 
-    /**
-     * Devuelve la funcion heuristica indicada por el tipo.
-     * TODO: implementar el switch sobre Tipo.
-     */
     public LongToIntFunction funcion(Tipo tipo) {
-        // TODO: switch (tipo) { case PARES_8 → pares::valor; case IMPARES_8 →
-        // impares::valor;
-        // case PBD_8 → estado → Math.max(pares.valor(estado), impares.valor(estado));
-        // case PBD_8_SUMA → estado → pares.valor(estado) + impares.valor(estado); }
-        throw new UnsupportedOperationException("TODO: Tarea 3 - funcion(Tipo)");
+        if (tipo == null) throw new IllegalArgumentException("Tipo heurístico nulo");
+        return switch (tipo) {
+            case PARES_8 -> pares::valor;
+            case IMPARES_8 -> impares::valor;
+            case PBD_8 -> b -> Math.max(pares.valor(b), impares.valor(b));
+            case PBD_8_SUMA -> b -> pares.valor(b) + impares.valor(b);
+            case PBD_8_L -> b -> Math.max(Math.max(pares.valor(b), impares.valor(b)), l.valor(b));
+        };
     }
 
-    /** TODO: return pares.valor(estado) */
-    public int valorPares(Estado estado) {
-        throw new UnsupportedOperationException("TODO: Tarea 3");
-    }
-
-    /** TODO: return impares.valor(estado) */
-    public int valorImpares(Estado estado) {
-        throw new UnsupportedOperationException("TODO: Tarea 3");
-    }
-
-    /** max(pares, impares) — admisible. TODO: implementar. */
-    public int valorMaximo(Estado estado) {
-        throw new UnsupportedOperationException("TODO: Tarea 3");
-    }
-
-    /** pares + impares — NO admisible. TODO: implementar. */
-    public int valorSuma(Estado estado) {
-        throw new UnsupportedOperationException("TODO: Tarea 3");
-    }
-
-    /** patron en L. TODO: return l.valor(estado) */
-    public int valorL(Estado estado) {
-        throw new UnsupportedOperationException("TODO: Tarea 3");
-    }
-
-    /** max(pares, impares, patron L) — admisible. TODO: implementar. */
-    public int valorMaximoConL(Estado estado) {
-        throw new UnsupportedOperationException("TODO: Tarea 3");
-    }
+    public int valorPares(Estado estado) { return pares.valor(estado); }
+    public int valorImpares(Estado estado) { return impares.valor(estado); }
+    public int valorL(Estado estado) { return l.valor(estado); }
+    public int valorMaximo(Estado estado) { return Math.max(valorPares(estado), valorImpares(estado)); }
+    public int valorMaximoConL(Estado estado) { return Math.max(valorMaximo(estado), valorL(estado)); }
+    public int valorSuma(Estado estado) { return valorPares(estado) + valorImpares(estado); }
 }

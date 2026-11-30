@@ -1,190 +1,140 @@
 import java.io.IOException;
+import java.io.InputStream;
+import java.util.Arrays;
 
-/**
- * PBD (Pattern DataBase) para Loopover 4x4.
- *
- * Lee un fichero .dat y permite consultar, dado un tablero como bitboard, el
- * numero minimo de acciones para resolver el patron de las piezas rastreadas.
- *
- * Formato del fichero (binario, little-endian):
- * [0..3] uint32 = numero de entradas de la tabla
- * [4..] esa cantidad de bytes, cada uno la profundidad minima de un patron
- *
- * El patron es la lista de piezas rastreadas: la menor se fija en su propia
- * casilla normalizando el tablero, de modo que una tabla de n piezas indexa
- * P(15, n-1) patrones (32.432.400 para 8 piezas, 3.603.600 para 7).
- *
- * El indice de consulta es un indice denso de Lehmer biyectivo en [0, tamanno).
- *
- * TODO Tarea 3: implementar todos los metodos marcados con TODO.
- */
+/** PBD (Pattern Database) con índice denso de Lehmer. */
 public final class PBD {
-
-    /** P(15,7) = numero de estados del patron de 8 piezas tras normalizar. */
     public static final int TAMANNO = 32_432_400;
-
-    // Coeficientes Lehmer: P(14,0)=1, P(14,1)=9, P(14,2)=90, ..., P(14,6)=2162160
-    // COEFS[i] = producto descendente (14-i+1)*(14-i)*(...)*(14-6+1)
-    static final int[] COEFS = { 2_162_160, 154_440, 11_880, 990, 90, 9, 1 };
-
-    // Mascaras SWAR para busqueda de nibble por valor (localizarPieza)
     static final long MASCARA_UNOS = 0x1111111111111111L;
     static final long MASCARA_TOPS = 0x8888888888888888L;
 
-    private final byte[] datos; // tabla de profundidades
-    private final int[] piezas; // piezas rastreadas, en orden ascendente
-    private final int[] resto; // piezas[1..]: las que se indexan por Lehmer
-    private final int[] coefs; // coeficientes Lehmer, uno por pieza de resto
-    private final int minimo; // piezas[0]: fija en su propia casilla
+    private final byte[] datos;
+    private final int[] piezas;
+    private final int[] resto;
+    private final int[] coefs;
+    private final int minimo;
 
-    /**
-     * Carga la PBD "cada dos piezas" desde un recurso del classpath
-     * (p.ej. "/pdb8.dat" con minimo 0 o 1). Delega en la version con la lista de
-     * piezas: {minimo, minimo+2, ..., minimo+14}.
-     * TODO: construir el array y delegar.
-     */
     public static PBD desdeRecurso(String nombreRecurso, int minimo) throws IOException {
-        // TODO
-        throw new UnsupportedOperationException("TODO: Tarea 3 - desdeRecurso(String,int)");
+        if (minimo != 0 && minimo != 1)
+            throw new IllegalArgumentException("El minimo debe ser 0 o 1");
+        int[] patron = new int[8];
+        for (int i = 0; i < patron.length; i++) patron[i] = minimo + 2 * i;
+        return desdeRecurso(nombreRecurso, patron);
     }
 
-    /**
-     * Carga la PBD del patron indicado desde un recurso del classpath
-     * (p.ej. "/pdbL.dat" con el patron en L {0,1,2,3,4,8,12}).
-     * Usar: PBD.class.getResourceAsStream(nombreRecurso)
-     * TODO: abrir stream, leer todos los bytes con readAllBytes(), delegar en
-     * PBD(byte[], int[]).
-     */
     public static PBD desdeRecurso(String nombreRecurso, int[] piezas) throws IOException {
-        // TODO
-        throw new UnsupportedOperationException("TODO: Tarea 3 - desdeRecurso(String,int[])");
+        if (nombreRecurso == null) throw new IllegalArgumentException("Recurso nulo");
+        try (InputStream in = PBD.class.getResourceAsStream(nombreRecurso)) {
+            if (in == null) throw new IOException("No existe el recurso PBD: " + nombreRecurso);
+            return new PBD(in.readAllBytes(), piezas);
+        }
     }
 
-    /** Numero de entradas de la tabla. TODO: return datos.length */
-    public int tamanno() {
-        throw new UnsupportedOperationException("TODO: Tarea 3");
+    public int tamanno() { return datos.length; }
+    public int[] piezas() { return piezas.clone(); }
+
+    private PBD(byte[] completo, int[] patron) throws IOException {
+        if (completo == null || patron == null) throw new IllegalArgumentException("Datos o patrón nulos");
+        if (patron.length < 2 || patron.length > 10)
+            throw new IllegalArgumentException("El patrón debe tener entre 2 y 10 piezas");
+        this.piezas = patron.clone();
+        Arrays.sort(this.piezas);
+        for (int i = 0; i < this.piezas.length; i++) {
+            if (this.piezas[i] < 0 || this.piezas[i] > 15)
+                throw new IllegalArgumentException("Pieza fuera de rango: " + this.piezas[i]);
+            if (i > 0 && this.piezas[i] == this.piezas[i - 1])
+                throw new IllegalArgumentException("Pieza repetida: " + this.piezas[i]);
+        }
+        this.minimo = this.piezas[0];
+        int esperado = permutaciones(15, this.piezas.length - 1);
+        if (completo.length != esperado + 4)
+            throw new IOException("Longitud PBD incorrecta: " + completo.length + ", esperada " + (esperado + 4));
+        long cabecera = (completo[0] & 0xFFL) | ((completo[1] & 0xFFL) << 8)
+                | ((completo[2] & 0xFFL) << 16) | ((completo[3] & 0xFFL) << 24);
+        if (cabecera != esperado)
+            throw new IOException("Cabecera PBD incorrecta: " + cabecera + ", esperada " + esperado);
+        this.datos = Arrays.copyOfRange(completo, 4, completo.length);
+        this.resto = Arrays.copyOfRange(this.piezas, 1, this.piezas.length);
+        this.coefs = new int[resto.length];
+        for (int i = 0; i < coefs.length; i++)
+            coefs[i] = permutaciones(14 - i, resto.length - 1 - i);
     }
 
-    /** Piezas rastreadas en orden ascendente. TODO: return piezas.clone() */
-    public int[] piezas() {
-        throw new UnsupportedOperationException("TODO: Tarea 3");
+    private static int permutaciones(int n, int k) {
+        int resultado = 1;
+        for (int i = 0; i < k; i++) resultado *= n - i;
+        return resultado;
     }
 
-    /**
-     * Constructor privado principal: valida el formato del fichero .dat e
-     * inicializa datos[], piezas[], resto[], coefs[] y minimo.
-     *
-     * Validacion:
-     * - piezas: entre 2 y 10, sin repetir, en 0..15 (se ordenan)
-     * - tamanno = P(15, piezas.length - 1); completo.length == 4 + tamanno
-     * - Leer uint32 little-endian en bytes [0..3] y comparar con tamanno
-     * Inicializacion:
-     * - datos = copia de completo[4..]
-     * - resto = piezas[1..]; coefs[i] = P(14-i, resto.length-1-i)
-     */
-    private PBD(byte[] completo, int[] piezas) throws IOException {
-        // TODO: validar, ordenar y calcular tamanno, resto y coefs
-        throw new UnsupportedOperationException("TODO: Tarea 3 - PBD(byte[], int[])");
-    }
-
-    // =========================================================================
-    // Consulta principal — TODO Tarea 3
-    // =========================================================================
-
-    /**
-     * Devuelve el numero minimo de acciones para la configuracion del tablero.
-     * Pasos: normalizar(tablero) → calcularIndice(normalizado) → datos[indice] &
-     * 0xFF
-     */
     public int valor(long tablero) {
-        // TODO
-        throw new UnsupportedOperationException("TODO: Tarea 3 - valor(long)");
+        int indice = calcularIndice(normalizar(tablero));
+        return datos[indice] & 0xFF;
     }
 
-    public int valor(Estado estado) {
-        return valor(estado.bitboard());
+    public int valor(Estado estado) { return valor(estado.bitboard()); }
+
+    long normalizar(long estado) {
+        int casilla = localizarPieza(estado, minimo);
+        int dr = (minimo / 4 - casilla / 4 + 4) % 4;
+        int dc = (minimo % 4 - casilla % 4 + 4) % 4;
+        return trasladar(estado, dr, dc);
     }
 
-    // =========================================================================
-    // Normalizacion — TODO Tarea 3
-    // =========================================================================
-
-    /**
-     * Traslada el tablero para que la pieza minima quede en su casilla objetivo.
-     * Calcular dr = (fila_objetivo - fila_actual + 4) % 4
-     * dc = (col_objetivo - col_actual + 4) % 4
-     * Llamar a trasladar(e, dr, dc).
-     */
-    long normalizar(long e) {
-        // TODO
-        throw new UnsupportedOperationException("TODO: Tarea 3 - normalizar");
+    private static long trasladar(long estado, int dr, int dc) {
+        for (int i = 0; i < dr; i++) estado = rotarColumna(estado, true);
+        for (int i = 0; i < dc; i++) estado = rotarFila(estado, true);
+        return estado;
     }
 
-    /**
-     * Desplaza ciclicamente el tablero dr filas hacia abajo y dc columnas a la
-     * derecha.
-     * Llamar rotarColumna(e, true) dr veces y rotarFila(e, true) dc veces.
-     */
-    private static long trasladar(long e, int dr, int dc) {
-        throw new UnsupportedOperationException("TODO: Tarea 3 - trasladar");
+    private static long rotarFila(long estado, boolean derecha) {
+        long resultado = 0L;
+        for (int i = 0; i < 16; i++) {
+            int ficha = ficha(estado, i);
+            int fila = i / 4, col = i % 4;
+            int nuevaCol = (col + (derecha ? 1 : 3)) % 4;
+            resultado |= (long) ficha << (4 * (fila * 4 + nuevaCol));
+        }
+        return resultado;
     }
 
-    /** Rota todas las filas una celda a la derecha (derecha=true) o izquierda. */
-    private static long rotarFila(long e, boolean derecha) {
-        throw new UnsupportedOperationException("TODO: Tarea 3 - rotarFila");
+    private static long rotarColumna(long estado, boolean abajo) {
+        long resultado = 0L;
+        for (int i = 0; i < 16; i++) {
+            int ficha = ficha(estado, i);
+            int fila = i / 4, col = i % 4;
+            int nuevaFila = (fila + (abajo ? 1 : 3)) % 4;
+            resultado |= (long) ficha << (4 * (nuevaFila * 4 + col));
+        }
+        return resultado;
     }
 
-    /** Rota todas las columnas una celda hacia abajo (abajo=true) o arriba. */
-    private static long rotarColumna(long e, boolean abajo) {
-        throw new UnsupportedOperationException("TODO: Tarea 3 - rotarColumna");
+    static int localizarPieza(long estado, int valor) {
+        if (valor < 0 || valor > 15) throw new IllegalArgumentException("Ficha fuera de rango: " + valor);
+        long y = estado ^ (MASCARA_UNOS * valor);
+        long anySet = (y | (y << 1) | (y << 2) | (y << 3)) & MASCARA_TOPS;
+        long ceros = (~anySet) & MASCARA_TOPS;
+        if (ceros == 0) throw new IllegalArgumentException("No se encuentra la ficha " + valor);
+        return Long.numberOfTrailingZeros(ceros) / 4;
     }
 
-    // =========================================================================
-    // SWAR: localizar pieza por valor — TODO Tarea 3
-    // =========================================================================
-
-    /**
-     * Localiza la casilla que contiene la pieza v usando SWAR sin bucle.
-     *
-     * Tecnica:
-     * long y = e ^ (MASCARA_UNOS * v) // XOR: pone a 0 el nibble con valor v
-     * long anySet = (y | (y<<1) | (y<<2) | (y<<3)) & MASCARA_TOPS
-     * long zero = (~anySet) & MASCARA_TOPS // bit 3 del nibble 0 = el que buscamos
-     * return Long.numberOfTrailingZeros(zero) / 4
-     */
-    static int localizarPieza(long e, int v) {
-        // TODO
-        throw new UnsupportedOperationException("TODO: Tarea 3 - localizarPieza");
-    }
-
-    // =========================================================================
-    // Indice de Lehmer — TODO Tarea 3
-    // =========================================================================
-
-    /**
-     * Posicion relativa de la celda entre las 15 casillas libres (sin la del
-     * minimo).
-     * Si celda < minimo → return celda; si no → return celda - 1.
-     */
     private int rangoLibre(int celda) {
-        // TODO
-        throw new UnsupportedOperationException("TODO: Tarea 3 - rangoLibre");
+        return celda < minimo ? celda : celda - 1;
     }
 
-    /**
-     * Calcula el indice de Lehmer del patron normalizado.
-     *
-     * Para cada pieza del array resto[] (en orden):
-     * celda = localizarPieza(e, resto[i])
-     * rango = rangoLibre(celda) - Integer.bitCount(usadas & ((1 << celda) - 1))
-     * idx += rango * COEFS[i]
-     * usadas |= (1 << celda)
-     *
-     * "usadas" es un bitmask de las casillas ya procesadas; se usa para contar
-     * cuantas casillas menores que la actual ya se usaron (inversiones de Lehmer).
-     */
-    int calcularIndice(long e) {
-        // TODO
-        throw new UnsupportedOperationException("TODO: Tarea 3 - calcularIndice");
+    int calcularIndice(long estado) {
+        int indice = 0;
+        int usadas = 0;
+        for (int i = 0; i < resto.length; i++) {
+            int celda = localizarPieza(estado, resto[i]);
+            int ocupadasMenores = Integer.bitCount(usadas & ((1 << celda) - 1));
+            int rango = rangoLibre(celda) - ocupadasMenores;
+            indice += rango * coefs[i];
+            usadas |= 1 << celda;
+        }
+        return indice;
+    }
+
+    private static int ficha(long estado, int casilla) {
+        return (int) ((estado >>> (4 * casilla)) & 0xF);
     }
 }

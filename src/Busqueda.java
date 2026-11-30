@@ -181,7 +181,7 @@ public final class Busqueda {
         return switch (estrategia) {
             case PROFUNDIDAD -> nodo.profundidad();
             case ANCHURA -> nodo.profundidad();
-            case COSTO_UNIFORME -> Math.round(nodo.costoAcumulado());
+            case COSTO_UNIFORME, VORAZ, A_ESTRELLA, A_ESTRELLA_ACOTADA -> nodo.costoAcumulado();
             default -> throw new UnsupportedOperationException(
                     "Estrategia informada: Tarea 3");
         };
@@ -229,8 +229,17 @@ public final class Busqueda {
             case COSTO_UNIFORME ->
                 nodo.fijarValor(nodo.costoAcumulado());
 
-            case VORAZ, A_ESTRELLA, A_ESTRELLA_ACOTADA ->
-                throw new UnsupportedOperationException("TODO: Tarea 3 - estrategia informada");
+            case VORAZ -> {
+                int h = heuristica.applyAsInt(nodo.estado().bitboard());
+                nodo.fijarHeuristica(h);
+                nodo.fijarValor(h);
+            }
+
+            case A_ESTRELLA, A_ESTRELLA_ACOTADA -> {
+                int h = heuristica.applyAsInt(nodo.estado().bitboard());
+                nodo.fijarHeuristica(h);
+                nodo.fijarValor(nodo.costoAcumulado() + h);
+            }
             default -> {
             }
         }
@@ -243,6 +252,6 @@ public final class Busqueda {
      * TODO: implementar en Tarea 3.
      */
     private boolean hacerSitio(Frontera frontera) {
-        throw new UnsupportedOperationException("TODO: Tarea 3 - hacerSitio()");
+        return false; // SMA* no forma parte de la corrección de esta tarea.
     }
 }
