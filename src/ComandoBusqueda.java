@@ -138,48 +138,15 @@ public class ComandoBusqueda implements Callable<Integer> {
 
     private static LongToIntFunction resolverHeuristica(Heuristica elegida)
             throws java.io.IOException {
-        switch (elegida) {
-            case MANHATTAN:
-                return Heuristicas::heuristicaManhattanToroidal;
-            case CERO:
-                return bitboard -> 0;
-            case MANHATTAN_ADMISIBLE:
-                return Heuristicas::heuristicaManhattanAdmisible;
-            case PERMUTACIONES:
-                return Heuristicas::heuristicaPermutaciones;
-            case PARES_8:
-            case IMPARES_8:
-            case PBD_8:
-            case PBD_8_SUMA:
-                return new HeuristicasPBD().funcion(
-                        switch (elegida) {
-            case MANHATTAN:
-                return Heuristicas::heuristicaManhattanToroidal;
-            case CERO:
-                return bitboard -> 0;
-            case MANHATTAN_ADMISIBLE:
-                return Heuristicas::heuristicaManhattanAdmisible;
-            case PERMUTACIONES:
-                return Heuristicas::heuristicaPermutaciones;
-            case PARES_8:
-            case IMPARES_8:
-            case PBD_8:
-            case PBD_8_SUMA:
-            case PBD_8_L:
-                HeuristicasPBD.Tipo tipo = switch (elegida) {
-                    case PARES_8 -> HeuristicasPBD.Tipo.PARES_8;
-                    case IMPARES_8 -> HeuristicasPBD.Tipo.IMPARES_8;
-                    case PBD_8_SUMA -> HeuristicasPBD.Tipo.PBD_8_SUMA;
-                    case PBD_8_L -> HeuristicasPBD.Tipo.PBD_8_L;
-                    default -> HeuristicasPBD.Tipo.PBD_8;
-                };
-                try {
-                    return new HeuristicasPBD().funcion(tipo);
-                } catch (java.io.IOException e) {
-                    throw new IllegalStateException("No se pudieron cargar las PBD", e);
-                }
-            default:
-                throw new IllegalArgumentException("Heuristica no soportada: " + elegida);
-        }
+        return switch (elegida) {
+            case MANHATTAN -> Heuristicas::heuristicaManhattanToroidal;
+            case CERO -> bitboard -> 0;
+            case MANHATTAN_ADMISIBLE -> Heuristicas::heuristicaManhattanAdmisible;
+            case PERMUTACIONES -> Heuristicas::heuristicaPermutaciones;
+            case PARES_8 -> new HeuristicasPBD().funcion(HeuristicasPBD.Tipo.PARES_8);
+            case IMPARES_8 -> new HeuristicasPBD().funcion(HeuristicasPBD.Tipo.IMPARES_8);
+            case PBD_8 -> new HeuristicasPBD().funcion(HeuristicasPBD.Tipo.PBD_8);
+            case PBD_8_SUMA -> new HeuristicasPBD().funcion(HeuristicasPBD.Tipo.PBD_8_SUMA);
+            case PBD_8_L -> new HeuristicasPBD().funcion(HeuristicasPBD.Tipo.PBD_8_L);
+        };
     }
-}
