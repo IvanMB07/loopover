@@ -19,6 +19,19 @@ public final class TestsT3Local {
         comprobar(Heuristicas.heuristicaPermutaciones(resuelto) == 0, "Permutaciones del resuelto = 0");
 
         Estado unMovimiento = resuelto.aplicar(Estado.ACCIONES[0]);
+        System.out.println("\\n--- Diagnóstico A* ---");
+        System.out.println("Estado de prueba A*: " + unMovimiento);
+        System.out.println("Heurística inicial A*: "
+                + Heuristicas.heuristicaManhattanAdmisible(unMovimiento));
+        boolean tieneSucesorResuelto = false;
+        for (Sucesor sucesor : unMovimiento.sucesores()) {
+            if (sucesor.estado().esResuelto()) {
+                tieneSucesorResuelto = true;
+                System.out.println("Acción que vuelve al resuelto: "
+                        + Estado.accionComoTexto(sucesor.accion()));
+            }
+        }
+        System.out.println("¿Existe sucesor directo resuelto?: " + tieneSucesorResuelto);
         comprobar(Heuristicas.heuristicaManhattanToroidal(unMovimiento) > 0, "Manhattan detecta tablero desplazado");
         comprobar(Heuristicas.heuristicaManhattanAdmisible(unMovimiento) >= 1, "Manhattan admisible detecta tablero desplazado");
         comprobar(Heuristicas.heuristicaManhattanAdmisible(unMovimiento)
@@ -52,6 +65,11 @@ public final class TestsT3Local {
         Busqueda aEstrella = new Busqueda(unMovimiento, Busqueda.Estrategia.A_ESTRELLA, 20,
                 100_000, Heuristicas::heuristicaManhattanAdmisible);
         Nodo solucionA = aEstrella.buscar();
+        System.out.println("Resultado A*: " + (solucionA == null ? "null" : solucionA.estado()));
+        System.out.println("A* nodosExpandidos=" + aEstrella.nodosExpandidos()
+                + ", estadosVisitados=" + aEstrella.estadosVisitados()
+                + ", tiempoMs=" + aEstrella.tiempoMs()
+                + ", limiteVisitados=" + aEstrella.limiteVisitadosAlcanzado());
         comprobar(solucionA != null && solucionA.estado().esResuelto(), "A* admisible encuentra solución a un movimiento");
         comprobar(solucionA.profundidad() >= 1, "A* devuelve una solución con coste positivo");
 
