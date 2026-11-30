@@ -18,13 +18,14 @@ public final class TestsT3Local {
         comprobar(Heuristicas.heuristicaManhattanAdmisible(resuelto) == 0, "Manhattan admisible del resuelto = 0");
         comprobar(Heuristicas.heuristicaPermutaciones(resuelto) == 0, "Permutaciones del resuelto = 0");
 
-        Estado unMovimiento = resuelto.aplicar(Estado.ACCIONES[0]);
-        System.out.println("\\n--- Diagnóstico A* ---");
-        System.out.println("Estado de prueba A*: " + unMovimiento);
+        Estado estadoPrueba = resuelto.aplicar(Estado.ACCIONES[0]);
+        System.out.println();
+        System.out.println("--- Diagnóstico A* ---");
+        System.out.println("Estado de prueba A*: " + estadoPrueba);
         System.out.println("Heurística inicial A*: "
-                + Heuristicas.heuristicaManhattanAdmisible(unMovimiento));
+                + Heuristicas.heuristicaManhattanAdmisible(estadoPrueba));
         boolean tieneSucesorResuelto = false;
-        for (Sucesor sucesor : unMovimiento.sucesores()) {
+        for (Sucesor sucesor : estadoPrueba.sucesores()) {
             if (sucesor.estado().esResuelto()) {
                 tieneSucesorResuelto = true;
                 System.out.println("Acción que vuelve al resuelto: "
@@ -32,10 +33,10 @@ public final class TestsT3Local {
             }
         }
         System.out.println("¿Existe sucesor directo resuelto?: " + tieneSucesorResuelto);
-        comprobar(Heuristicas.heuristicaManhattanToroidal(unMovimiento) > 0, "Manhattan detecta tablero desplazado");
-        comprobar(Heuristicas.heuristicaManhattanAdmisible(unMovimiento) >= 1, "Manhattan admisible detecta tablero desplazado");
-        comprobar(Heuristicas.heuristicaManhattanAdmisible(unMovimiento)
-                <= Heuristicas.heuristicaManhattanToroidal(unMovimiento), "La heurística admisible no supera Manhattan total");
+        comprobar(Heuristicas.heuristicaManhattanToroidal(estadoPrueba) > 0, "Manhattan detecta tablero desplazado");
+        comprobar(Heuristicas.heuristicaManhattanAdmisible(estadoPrueba) >= 1, "Manhattan admisible detecta tablero desplazado");
+        comprobar(Heuristicas.heuristicaManhattanAdmisible(estadoPrueba)
+                <= Heuristicas.heuristicaManhattanToroidal(estadoPrueba), "La heurística admisible no supera Manhattan total");
 
         comprobar(PBD.localizarPieza(resuelto.bitboard(), 0) == 0, "SWAR localiza ficha 0");
         comprobar(PBD.localizarPieza(resuelto.bitboard(), 15) == 15, "SWAR localiza ficha 15");
@@ -57,21 +58,21 @@ public final class TestsT3Local {
         comprobar(combinadas.funcion(HeuristicasPBD.Tipo.PBD_8_L).applyAsInt(resuelto.bitboard()) == 0,
                 "La función PBD_8_L opera sobre bitboard");
 
-        Busqueda voraz = new Busqueda(unMovimiento, Busqueda.Estrategia.VORAZ, 20,
+        Busqueda voraz = new Busqueda(estadoPrueba, Busqueda.Estrategia.VORAZ, 20,
                 1000, Heuristicas::heuristicaManhattanToroidal);
         Nodo solucionVoraz = voraz.buscar();
         comprobar(solucionVoraz != null && solucionVoraz.estado().esResuelto(), "VORAZ encuentra una solución para un estado alcanzable");
 
-        Busqueda aEstrella = new Busqueda(unMovimiento, Busqueda.Estrategia.A_ESTRELLA, 20,
-                100_000, Heuristicas::heuristicaManhattanAdmisible);
+        Busqueda aEstrella = new Busqueda(estadoPrueba, Busqueda.Estrategia.A_ESTRELLA, 20,
+                1_000_000, Heuristicas::heuristicaManhattanAdmisible);
         Nodo solucionA = aEstrella.buscar();
         System.out.println("Resultado A*: " + (solucionA == null ? "null" : solucionA.estado()));
         System.out.println("A* nodosExpandidos=" + aEstrella.nodosExpandidos()
                 + ", estadosVisitados=" + aEstrella.estadosVisitados()
                 + ", tiempoMs=" + aEstrella.tiempoMs()
                 + ", limiteVisitados=" + aEstrella.limiteVisitadosAlcanzado());
-        comprobar(solucionA != null && solucionA.estado().esResuelto(), "A* admisible encuentra solución a un movimiento");
-        comprobar(solucionA.profundidad() >= 1, "A* devuelve una solución con coste positivo");
+        comprobar(solucionA != null && solucionA.estado().esResuelto(), "A* admisible encuentra solución para el estado de prueba");
+        comprobar(solucionA.profundidad() == 5, "A* devuelve la solución óptima de profundidad 5");
 
         System.out.println("Pruebas superadas: " + correctas);
     }
