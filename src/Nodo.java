@@ -215,15 +215,11 @@ public final class Nodo implements Comparable<Nodo> {
         ObjectList<Nodo> camino = camino();
         StringBuilder resultado = new StringBuilder();
 
-        for (int i = 1; i < camino.size(); i++) {
-            Nodo nodo = camino.get(i);
-
+        for (Nodo nodo : camino) {
             if (resultado.length() > 0) {
-                resultado.append(" ");
+                resultado.append(System.lineSeparator());
             }
-
-            resultado.append(
-                    Estado.accionComoTexto(Estado.ACCIONES[nodo.indiceAccion]));
+            resultado.append(nodo);
         }
 
         return resultado.toString();

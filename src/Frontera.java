@@ -54,6 +54,9 @@ public final class Frontera {
     }
 
     public void insertar(Nodo nodo) {
+        if (nodo == null) {
+            throw new IllegalArgumentException("El nodo no puede ser nulo");
+        }
         if (monticulo.size() >= maxNodos) {
             throw new IllegalStateException(
                     "La frontera ha alcanzado su capacidad maxima: " + maxNodos);

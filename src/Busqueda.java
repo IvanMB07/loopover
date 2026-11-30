@@ -100,7 +100,6 @@ public final class Busqueda {
                     raiz.estado().bitboard(),
                     valorVisitado(raiz));
 
-            estadosVisitados = visitados.tamano();
             frontera.insertar(raiz);
 
             // Bucle principal de búsqueda.
@@ -126,9 +125,17 @@ public final class Busqueda {
                     continue;
                 }
 
+                // Este nodo pasa a contabilizarse como visitado cuando se expande.
+                // El limite se aplica al superar el maximo permitido.
+                nodosExpandidos++;
+                estadosVisitados++;
+                if (maxVisitados > 0 && estadosVisitados > maxVisitados) {
+                    limiteVisitadosAlcanzado = true;
+                    return null;
+                }
+
                 // Obtener los sucesores del estado actual.
                 List<Sucesor> sucesores = actual.estado().sucesores();
-                nodosExpandidos++;
 
                 for (int i = 0; i < sucesores.size(); i++) {
 
@@ -145,23 +152,11 @@ public final class Busqueda {
                     long clave = hijo.estado().bitboard();
                     int valor = valorVisitado(hijo);
 
-                    boolean esNuevo = !visitados.contiene(clave);
-
-                    // Comprobar el límite antes de registrar un estado nuevo.
-                    if (esNuevo
-                            && maxVisitados > 0
-                            && visitados.tamano() >= maxVisitados) {
-
-                        limiteVisitadosAlcanzado = true;
-                        return null;
-                    }
-
                     // Registrar únicamente estados nuevos o caminos mejores.
+                    // El contador de visitados se incrementa al expandirlos, no al generarlos.
                     if (!visitados.registrarSiMejor(clave, valor)) {
                         continue;
                     }
-
-                    estadosVisitados = visitados.tamano();
 
                     // Comprobar la capacidad máxima de la frontera.
                     if (frontera.tamano() >= maxNodosArbol) {
@@ -206,6 +201,18 @@ public final class Busqueda {
 
     public boolean limiteVisitadosAlcanzado() {
         return limiteVisitadosAlcanzado;
+    }
+
+    public boolean limiteReexpansionesAlcanzado() {
+        return false;
+    }
+
+    public boolean arbolLleno() {
+        return false;
+    }
+
+    public boolean profundidadAlcanzada() {
+        return false;
     }
 
     /**
