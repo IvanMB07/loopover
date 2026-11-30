@@ -87,6 +87,22 @@ public final class Frontera {
      * TODO: implementar en Tarea 3.
      */
     public Nodo eliminarPeorHojaNoRaiz() {
-        throw new UnsupportedOperationException("TODO: Tarea 3");
+        Nodo peor = null;
+
+        // El extremo maximo del heap no basta: puede ser un nodo interno.
+        // Se recorre la frontera para escoger la hoja no raiz de mayor valor.
+        for (Nodo candidato : monticulo) {
+            if (candidato.esRaiz() || candidato.tieneHijosVivos()) {
+                continue;
+            }
+            if (peor == null || candidato.compareTo(peor) > 0) {
+                peor = candidato;
+            }
+        }
+
+        if (peor != null) {
+            monticulo.remove(peor);
+        }
+        return peor;
     }
 }
