@@ -120,7 +120,9 @@ Skip "No se convierten ANCHURA, PROFUNDIDAD y COSTO_UNIFORME en requisitos de Ta
 
 Section "RESUMEN"
 Write-Host "Correctas: $script:Passed" -ForegroundColor Green
-Write-Host "Fallidas: $script:Failed" -ForegroundColor $(if ($script:Failed -gt 0) { "Red" } else { "Green" })
+$failureColor = "Green"
+if ($script:Failed -gt 0) { $failureColor = "Red" }
+Write-Host "Fallidas: $script:Failed" -ForegroundColor $failureColor
 Write-Host "Pendientes/informativas: $script:Skipped" -ForegroundColor Yellow
 Write-Host "Commit probado: $head"
 Write-Host "Rama: $branch"
