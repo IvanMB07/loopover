@@ -65,7 +65,7 @@ public final class Heuristicas {
         for (int fila = 0; fila < 4; fila++) {
             int[] fichas = new int[4];
             for (int col = 0; col < 4; col++) fichas[col] = ficha(bitboard, fila * 4 + col);
-            coste += minimoRotaciones(fichas, fichas.length, fila, bitboard);
+            coste += minimoRotaciones(fichas, fila);
         }
         return coste;
     }
@@ -75,37 +75,55 @@ public final class Heuristicas {
         for (int col = 0; col < 4; col++) {
             int[] fichas = new int[4];
             for (int fila = 0; fila < 4; fila++) fichas[fila] = ficha(bitboard, fila * 4 + col);
-            coste += minimoRotacionesColumna(fichas, fichas.length, col, bitboard);
+            coste += minimoRotacionesColumna(fichas, col);
         }
         return coste;
     }
 
-    /** Número mínimo de fichas homing no alineadas bajo una rotación de fila. */
-    private static int minimoRotaciones(int[] fichas, int n, int fila, long bitboard) {
-        int minimo = n;
+    /**
+     * Coste de orden interno de una fila: número de fichas "homing" (cuya fila
+     * destino es esta fila) que no pueden alinearse en su columna destino
+     * mediante una rotación cíclica de la fila.
+     * Equivale a: numHoming - max_{giro} (fichas homing alineadas tras giro).
+     */
+    private static int minimoRotaciones(int[] fichas, int fila) {
+        int numHoming = 0;
+        for (int f : fichas) if (f / 4 == fila) numHoming++;
+        if (numHoming == 0) return 0;
+
+        int maxAlineadas = 0;
         for (int giro = 0; giro < 4; giro++) {
             int alineadas = 0;
-            for (int i = 0; i < n; i++) {
-                int ficha = fichas[i];
-                if (ficha / 4 == fila && (i + giro) % 4 == ficha % 4) alineadas++;
+            for (int i = 0; i < 4; i++) {
+                int f = fichas[i];
+                if (f / 4 == fila && (i + giro) % 4 == f % 4) alineadas++;
             }
-            minimo = Math.min(minimo, n - alineadas);
+            if (alineadas > maxAlineadas) maxAlineadas = alineadas;
         }
-        return minimo;
+        return numHoming - maxAlineadas;
     }
 
-    /** Número mínimo de fichas homing no alineadas bajo una rotación de columna. */
-    private static int minimoRotacionesColumna(int[] fichas, int n, int col, long bitboard) {
-        int minimo = n;
+    /**
+     * Coste de orden interno de una columna: número de fichas "homing" (cuya
+     * columna destino es esta columna) que no pueden alinearse en su fila
+     * destino mediante una rotación cíclica de la columna.
+     * Equivale a: numHoming - max_{giro} (fichas homing alineadas tras giro).
+     */
+    private static int minimoRotacionesColumna(int[] fichas, int col) {
+        int numHoming = 0;
+        for (int f : fichas) if (f % 4 == col) numHoming++;
+        if (numHoming == 0) return 0;
+
+        int maxAlineadas = 0;
         for (int giro = 0; giro < 4; giro++) {
             int alineadas = 0;
-            for (int i = 0; i < n; i++) {
-                int ficha = fichas[i];
-                if (ficha % 4 == col && (i + giro) % 4 == ficha / 4) alineadas++;
+            for (int i = 0; i < 4; i++) {
+                int f = fichas[i];
+                if (f % 4 == col && (i + giro) % 4 == f / 4) alineadas++;
             }
-            minimo = Math.min(minimo, n - alineadas);
+            if (alineadas > maxAlineadas) maxAlineadas = alineadas;
         }
-        return minimo;
+        return numHoming - maxAlineadas;
     }
 
     private static int localizarEnFila(long bitboard, int fila, int ficha) {
